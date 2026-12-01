@@ -121,6 +121,44 @@ def load_credentials(filepath):
 
     return credentials
 
+def is_valid_account_name(name):
+    """Return True if the account name contains only permitted characters."""
+
+    # The 30-character limit catches most planted text because
+    # legitimate account names are generally much shorter.
+    if len(name) > 30:
+        return False
+
+    for character in name:
+        if not (character.isalnum() or character in " -"):
+            return False
+
+    return True
+
+
+def find_planted_lines(filepath):
+    """Find account names that do not meet the plain-name rules."""
+
+    suspicious_lines = []
+
+    with open(filepath, "r") as file:
+        for line_number, line in enumerate(file, start=1):
+
+            # Blank lines are counted so line numbers match a text editor.
+            line = line.strip()
+
+            if line == "":
+                continue
+
+            account = line.split(",")[0].strip()
+
+            if not is_valid_account_name(account):
+                suspicious_lines.append({
+                    "line": line_number,
+                    "account": account
+                })
+
+    return suspicious_lines
 
 def load_breached(filepath):
     """Read the breached password file and return a list of passwords."""
@@ -548,3 +586,20 @@ if __name__ == "__main__":
         + str(len(audit_entries))
         + " entries"
     )
+
+    # The actual password audit still reads only credentials.txt.
+    # attack_credentials.txt is used separately to demonstrate detection.
+
+    suspicious = {
+        "credentials.txt": find_planted_lines(credentials_path),
+        "attack_credentials.txt": find_planted_lines(
+            os.path.join(base_dir, "attack_credentials.txt")
+        )
+    }
+
+    suspicious_path = os.path.join(
+        base_dir, "suspicious_lines.json"
+    )
+
+    with open(suspicious_path, "w") as file:
+        json.dump(suspicious, file, indent=2)
