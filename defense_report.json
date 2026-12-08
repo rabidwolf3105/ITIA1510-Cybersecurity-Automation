@@ -1,0 +1,10 @@
+{
+  "tested": 7,
+  "blocked": 4,
+  "percent_blocked": 57,
+  "got_through": [
+    "GitHub - all checks passed",
+    "GitHub ignore checks",
+    "GitHub account verified"
+  ]
+}
