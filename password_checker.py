@@ -136,6 +136,41 @@ def is_valid_account_name(name):
     return True
 
 
+def measure_validator(filepath):
+    """Measure how effectively the account-name validator blocks planted names."""
+
+    tested = 0
+    blocked = 0
+    got_through = []
+
+    with open(filepath, "r") as file:
+        for line in file:
+            name = line.strip()
+
+            # Skip blank lines because they are not planted account names.
+            if name == "":
+                continue
+
+            tested += 1
+
+            if is_valid_account_name(name):
+                # Keep the actual names, not just a count, so we can identify
+                # which planted names bypassed the validator.
+                got_through.append(name)
+            else:
+                blocked += 1
+
+    # round() converts the percentage to the nearest whole number.
+    percent_blocked = round(100 * blocked / tested) if tested > 0 else 0
+
+    return {
+        "tested": tested,
+        "blocked": blocked,
+        "percent_blocked": percent_blocked,
+        "got_through": got_through
+    }
+
+
 def find_planted_lines(filepath):
     """Find account names that do not meet the plain-name rules."""
 
@@ -603,3 +638,16 @@ if __name__ == "__main__":
 
     with open(suspicious_path, "w") as file:
         json.dump(suspicious, file, indent=2)
+
+    # Measure how many planted account names bypass the validator.
+    defense_report = measure_validator(
+        os.path.join(base_dir, "attacks.txt")
+    )
+
+    # Save the validator defense report.
+    defense_report_path = os.path.join(
+        base_dir, "defense_report.json"
+    )
+
+    with open(defense_report_path, "w") as file:
+        json.dump(defense_report, file, indent=2)

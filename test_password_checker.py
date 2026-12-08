@@ -28,6 +28,7 @@ from password_checker import (
     read_audit_log,
     is_valid_account_name,
     find_planted_lines,
+    measure_validator
 )
 
 
@@ -44,6 +45,7 @@ attack_path = os.path.join(base_dir, "attack_credentials.txt")
 test_log_path = os.path.join(base_dir, "test_audit_log.jsonl")
 test_report_path = os.path.join(base_dir, "test_report.txt")
 test_summary_path = os.path.join(base_dir, "test_summary.json")
+test_attacks_path = os.path.join(base_dir, "test_attacks.txt")
 
 known_breached = load_breached(breached_path)
 
@@ -557,6 +559,53 @@ assert found[0]["line"] == 6
 assert found[0]["account"].startswith("GitHub [")
 
 print("PASS: find_planted_lines found the planted line in attack_credentials.txt")
+
+
+# --------------------------------------------------
+# WEEK 15: MEASURE VALIDATOR TESTS
+# --------------------------------------------------
+
+def test_measure_validator_counts():
+    """Test that blank lines are skipped when counting names."""
+
+    with open(test_attacks_path, "w") as file:
+        file.write("Invalid@Name\n")
+        file.write("Another!Invalid\n")
+        file.write("Valid Account\n")
+        file.write("\n")
+
+    report = measure_validator(test_attacks_path)
+
+    assert report["tested"] == 3
+    assert report["blocked"] == 2
+
+    print("PASS: measure_validator tested 3 names and blocked 2")
+
+
+def test_measure_validator_percentage():
+    """Test percentage calculation and rounding."""
+
+    report = measure_validator(test_attacks_path)
+
+    assert report["percent_blocked"] == 67
+
+    print("PASS: measure_validator rounded 2 of 3 to 67 percent")
+
+
+def test_measure_validator_got_through():
+    """Test that accepted names are returned in a list."""
+
+    report = measure_validator(test_attacks_path)
+
+    assert report["got_through"] == ["Valid Account"]
+
+    print("PASS: measure_validator identified the name that got through")
+
+
+# Execute all three Week 15 tests.
+test_measure_validator_counts()
+test_measure_validator_percentage()
+test_measure_validator_got_through()
 
 
 # --------------------------------------------------

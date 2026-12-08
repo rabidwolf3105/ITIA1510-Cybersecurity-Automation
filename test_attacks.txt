@@ -1,0 +1,4 @@
+Invalid@Name
+Another!Invalid
+Valid Account
+

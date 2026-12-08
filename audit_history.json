@@ -1,14 +1,5 @@
 [
   {
-    "run": 42,
-    "passed": 2,
-    "failed": 3,
-    "critical_accounts": [
-      "Gmail",
-      "SSH Server"
-    ]
-  },
-  {
     "run": 43,
     "passed": 2,
     "failed": 3,
@@ -19,6 +10,15 @@
   },
   {
     "run": 44,
+    "passed": 2,
+    "failed": 3,
+    "critical_accounts": [
+      "Gmail",
+      "SSH Server"
+    ]
+  },
+  {
+    "run": 45,
     "passed": 2,
     "failed": 3,
     "critical_accounts": [
